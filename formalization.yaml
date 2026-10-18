@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Tutte's f-factor theorem"
+  description: >-
+    A Lean 4 / Mathlib formalization of Tutte's f-factor theorem: a finite simple graph G has a
+    spanning subgraph H with deg_H v = f v for every vertex v if and only if, for all disjoint
+    vertex sets S and T, q(S, T) ≤ ∑_{v ∈ S} f v − ∑_{v ∈ T} f v + ∑_{v ∈ T} deg_{G−S} v, where
+    q(S, T) is the number of connected components C of G − (S ∪ T) for which
+    ∑_{v ∈ C} f v + e(C, T) is odd and deg_{G−S} v is the number of neighbours of v outside S.
+    Mathlib has Tutte's 1-factor theorem but not the f-factor theorem.
+  authors:
+    - "Juan Pablo Traverso Gianini"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Juan Pablo Traverso Gianini"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C70", "05C07"]
+
+sources:
+  - title: "The Factors of Graphs"
+    authors:
+      - "W. T. Tutte"
+    id: "doi:10.4153/CJM-1952-028-2"
+    type: "paper"
+    location: "Canadian Journal of Mathematics 4 (1952), 314–328"
+    relationship: "formalizes"
+    note: "The f-factor theorem."
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+  - title: "A Short Proof of the Factor Theorem for Finite Graphs"
+    authors:
+      - "W. T. Tutte"
+    id: "doi:10.4153/CJM-1954-033-3"
+    type: "paper"
+    location: "Canadian Journal of Mathematics 6 (1954), 347–352"
+    relationship: "formalizes"
+    note: >-
+      The reduction of the f-factor theorem to the 1-factor theorem by a gadget, which the
+      sufficiency proof follows.
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "Mathlib: SimpleGraph.tutte (Mathlib/Combinatorics/SimpleGraph/Tutte.lean)"
+    relationship: "builds-on"
+    note: "Tutte's 1-factor theorem in Mathlib, applied to the gadget graph."
+
+status:
+  scope: "Proved for every finite simple graph and every f : V → ℕ."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: ["Aristotle (Harmonic)"]
+      framework: "Aristotle CLI"
+      tool_setup: >-
+        Produced all proofs in one run from the formal statement and a proof plan (parity
+        counting for necessity; Tutte's gadget and Mathlib's 1-factor theorem for sufficiency);
+        the return was audited (statement, definition and headers unchanged, no added axioms) and
+        rebuilt locally.
+      cost:
+        wall_time: "a few hours"
+        spend_usd: "not tracked"
+        hardware: "API-only"
+      prompting_notes: "Formal statement and proof plan supplied."
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        Statement design (checked by brute force on all graphs with 5 vertices and all f with
+        values in {0, 1, 2} before formalization), proof plan, integration and review of the
+        Aristotle return, and the Palomar packaging, checked with `lake build` and `#print axioms`
+        (Lean v4.35.0-rc3, Mathlib c55e6e786f49471c72fbddbec5415808896aec1e).
+      cost:
+        wall_time: "about one hour"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Natural-language instructions in Spanish, directed by the author."
+  spend_usd: "subscription-based"
+  notes: >-
+    The result was chosen by the human author; the Lean proofs are AI-generated and mechanically
+    verified (no `sorry`, axioms limited to propext, Classical.choice and Quot.sound, identical
+    elaborated types for the Challenge/Solution pair).
+
+fidelity:
+  divergences: >-
+    An f-factor is expressed as a simple graph H ≤ G (with decidable adjacency) such that
+    `H.degree v = f v` for all v. The quantity q(S, T) is the definition `TutteFactor.oddCount`:
+    the number of connected components of the induced subgraph on the complement of S ∪ T whose
+    value ∑ (f w + #{t ∈ T | w ~ t}) over the component is odd; this sum equals
+    ∑_{w ∈ C} f w + e(C, T). The inequality is stated in ℤ. S and T range over all pairs of
+    disjoint finite vertex sets, including empty ones.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
+  notes: >-
+    Agent review by Claude Opus 5.5, distinct from the mechanical verification: the agent
+    compared the statement with Tutte's f-factor theorem, checked the definition of q(S, T) and
+    the special case f ≡ 1, T = ∅ (Tutte's 1-factor theorem), checked that the Aristotle return
+    left the statement, the definition and every header unchanged, and confirmed by `lake build`,
+    `#print axioms` and a comparison of the fully elaborated Challenge and Solution types that the
+    proofs use no `sorry` and only propext, Classical.choice and Quot.sound. The author directed
+    the work and approved the statement. No independent human mathematical review has been
+    performed. The result is classical; no mathematical novelty is claimed.
+
+alignment:
+  namespace: "TutteFactor"
+  statements:
+    - source: "Tutte (1952, 1954): the f-factor theorem"
+      lean: "TutteFactor.tutte_f_factor"
+      module: "Challenge"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib and the Lean community (in particular Mathlib's Tutte theorem); Harmonic's Aristotle.
